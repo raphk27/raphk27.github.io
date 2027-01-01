@@ -1,6 +1,20 @@
 {
- "maj": "2027-01-01T19:58:16.987Z",
+ "maj": "2027-01-01T20:06:10.516Z",
  "l": [
+  {
+   "id": "licence-copilote-15-ans",
+   "d": "2026-12-16",
+   "t": "Rallye en France : copilote dès 15 ans en 2027",
+   "x": "La fédération française (FFSA) abaisse à 15 ans l'âge minimum de la licence Nationale Junior Auto Rallye. Elle ouvre les rallyes et les épreuves de régularité, mais seulement à la place du copilote. Autre nouveauté de 2027 : un titre annuel à 85 €, réservé à l'entraînement en automobile, remplace l'ancienne licence Entraînement.",
+   "tag": "France",
+   "sur": "confirmé",
+   "src": [
+    [
+     "FFSA",
+     "https://www.ffsa.org/actualites/licences-ffsa-2027-decouvrez-toutes-les-nouveautes"
+    ]
+   ]
+  },
   {
    "id": "fans-gap-2027",
    "d": "2027-01-01",
@@ -20,7 +34,7 @@
    "id": "skoda-rally1",
    "d": "2026-12-21",
    "t": "Škoda en route vers la catégorie reine",
-   "x": "L'équipe Toksport annonce Teemu Suninen, champion d'Europe 2026, et le Français Pablo Sarrazin en WRC1 pour 2027. Cela suppose un kit Rally1 pour la Fabia RS Rally2, que Škoda étudiait depuis l'automne. La voiture ne devrait pas être prête pour le Monte-Carlo, et la date de ses débuts n'est pas connue.",
+   "x": "L'équipe Toksport annonce Teemu Suninen, champion d'Europe 2026, et le Français Pablo Sarrazin en WRC1 pour 2027. Ils rouleront en Fabia RS équipée d'un kit Rally1. Selon DirtFish, ce kit ne devrait pas être homologué avant avril, donc pas de Monte-Carlo avec cette voiture. Suninen dit que son programme sera annoncé en janvier.",
    "tag": "WRC27",
    "car": "fabia",
    "sur": "à confirmer",
@@ -32,6 +46,10 @@
     [
      "Motorsport.com",
      "https://fr.motorsport.com/wrc/news/skoda-proche-retour-plus-haut-niveau-rallye-2027/10884198/"
+    ],
+    [
+     "DirtFish",
+     "https://dirtfish.com/rally/wrc/suninen-and-sarrazin-to-drive-rally1-skodas-in-2027/"
     ]
    ]
   },
