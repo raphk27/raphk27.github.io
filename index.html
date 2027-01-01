@@ -30,6 +30,10 @@ label{display:block;font-weight:600;margin-bottom:6px}input,button{width:100%;mi
 </ol>
 <button id="ici" class="sec">Ouvrir ici sans l'ajouter</button>
 </section>
+<section id="ailleurs" hidden>
+<p>Ouvre ce lien dans <b>Safari</b> : l'application ne peut pas se lancer depuis ce navigateur.</p>
+<button id="copie">Copier le lien</button>
+</section>
 <form id="f" hidden><label for="c">Code d'accès</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button>Entrer</button></form>
 <p id="etat" role="status"></p>
 </main>
@@ -39,18 +43,22 @@ const SEL = Uint8Array.from('00bd7f81b5ec717995ced6f6165ee03e'.match(/../g), x =
 const base = () => new Promise((ok, ko) => { const r = indexedDB.open('speciale-acces', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error) })
 const cle = async v => { const b = await base(); return new Promise((ok, ko) => { const t = b.transaction('k', v ? 'readwrite' : 'readonly'), r = v ? t.objectStore('k').put(v, 'cle') : t.objectStore('k').get('cle'); t.oncomplete = () => { b.close(); ok(r.result || null) }; t.onerror = () => { b.close(); ko(t.error) } }) }
 const liste = async k => { const r = await fetch('./liste.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('reseau'); const b = await r.arrayBuffer(); try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, k, new Uint8Array(b, 12)); return true } catch { return false } }
+// code d'ami : il n'ouvre qu'une enveloppe de 60 octets (iv, clé du contenu, sceau) dans acces.bin
+const enveloppe = async a => { const r = await fetch('./acces.bin', { cache: 'no-cache' }); if (!r.ok) return null; const b = await r.arrayBuffer(); for (let i = 0; i + 60 <= b.byteLength; i += 60) { try { return await crypto.subtle.importKey('raw', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, i, 12) }, a, new Uint8Array(b, i + 12, 48)), 'AES-GCM', false, ['decrypt']) } catch { } } return null }
 const essais = () => { try { return JSON.parse(sessionStorage.getItem('essai') || '[]').filter(t => Date.now() - t < 45000) } catch { return [] } }
 async function lance() { // le service déchiffre : il faut qu'il tienne la page avant de recharger
   const L = essais(); if (L.length > 2) { sessionStorage.removeItem('essai'); throw new Error('service') } sessionStorage.setItem('essai', JSON.stringify([...L, Date.now()]))
   await navigator.serviceWorker.register('./sw.js'); const r = await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await Promise.race([new Promise(o => navigator.serviceWorker.addEventListener('controllerchange', o, { once: true })), new Promise(o => setTimeout(o, 4000))]); r.active?.postMessage('cle'); navigator.storage?.persist?.().catch(() => { }); location.reload() }
 async function entre(code) { $('ajout').hidden = true; dit('Ouverture…')
   try { if (!('serviceWorker' in navigator) || !window.isSecureContext || !crypto.subtle || !('DecompressionStream' in window)) throw new Error('vieux')
-    const m = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: SEL, iterations: 600000 }, m, 512), k = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['decrypt'])
-    if (!await liste(k)) { $('f').hidden = false; $('c').focus(); return dit('Ce code ne correspond pas.') } await cle(k); await lance()
+    const m = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: SEL, iterations: 600000 }, m, 512); let k = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['decrypt'])
+    if (!await liste(k)) k = await enveloppe(k)
+    if (!k || !await liste(k)) { $('f').hidden = false; $('c').focus(); return dit('Ce code ne correspond pas.') } await cle(k); await lance()
   } catch (e) { $('f').hidden = false; dit(e.message === 'vieux' ? 'Ouvre ce lien dans Safari, hors navigation privée, avec iOS 16.4 ou plus récent.' : e.message === 'service' ? 'Le navigateur bloque l\'application. Ouvre le lien dans Safari, hors navigation privée.' : 'Connexion impossible. Vérifie le réseau et réessaie.') } }
 $('f').addEventListener('submit', e => { e.preventDefault(); sessionStorage.removeItem('essai'); $('f').hidden = true; entre(net($('c').value)) })
 const h = location.hash.match(/^#c-(.+)$/), code = h && net(decodeURIComponent(h[1])); let k = null; try { k = await cle() } catch { }
-if (code && pomme && !pose && !essais().length) { $('ajout').hidden = false; $('ici').onclick = () => entre(code) } else if (code) entre(code); else if (k) { dit('Ouverture…'); lance().catch(() => { $('f').hidden = false; dit('Le navigateur bloque l\'application. Ouvre le lien dans Safari, hors navigation privée.') }) } else $('f').hidden = false
+if (code && pomme && !('serviceWorker' in navigator)) { $('ailleurs').hidden = false; $('copie').onclick = async () => { try { await navigator.clipboard.writeText(location.href) } catch { const t = document.createElement('textarea'); t.value = location.href; document.body.append(t); t.select(); document.execCommand('copy'); t.remove() } dit('Lien copié. Colle-le dans la barre d\'adresse de Safari.') } }
+else if (code && pomme && !pose && !essais().length) { $('ajout').hidden = false; $('ici').onclick = () => entre(code) } else if (code) entre(code); else if (k) { dit('Ouverture…'); lance().catch(() => { $('f').hidden = false; dit('Le navigateur bloque l\'application. Ouvre le lien dans Safari, hors navigation privée.') }) } else $('f').hidden = false
 </script>
 </body>
 </html>
