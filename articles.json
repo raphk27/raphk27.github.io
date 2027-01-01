@@ -1,0 +1,125 @@
+{
+ "maj": "2027-01-01T19:58:16.987Z",
+ "l": [
+  {
+   "id": "fans-gap-2027",
+   "d": "2027-01-01",
+   "t": "Monte-Carlo : une appli pour trouver les spéciales",
+   "x": "Le promoteur du WRC prépare une application pour aider les spectateurs à trouver les spéciales et à y accéder. Son directeur des opérations, Julien Vial, annonce aussi une zone des fans améliorée à Gap avec l'Automobile Club de Monaco, et une animation testée au bord d'une spéciale. Il prévient que tout ne changera pas d'un coup : les essais continueront pendant la saison.",
+   "tag": "WRC",
+   "ral": "monte-carlo",
+   "sur": "confirmé",
+   "src": [
+    [
+     "DirtFish",
+     "https://dirtfish.com/rally/wrc/wrc-promoters-planned-changes-for-fans-in-2027/"
+    ]
+   ]
+  },
+  {
+   "id": "skoda-rally1",
+   "d": "2026-12-21",
+   "t": "Škoda en route vers la catégorie reine",
+   "x": "L'équipe Toksport annonce Teemu Suninen, champion d'Europe 2026, et le Français Pablo Sarrazin en WRC1 pour 2027. Cela suppose un kit Rally1 pour la Fabia RS Rally2, que Škoda étudiait depuis l'automne. La voiture ne devrait pas être prête pour le Monte-Carlo, et la date de ses débuts n'est pas connue.",
+   "tag": "WRC27",
+   "car": "fabia",
+   "sur": "à confirmer",
+   "src": [
+    [
+     "Autosport",
+     "https://www.autosport.com/wrc/news/skoda-set-for-wrc-top-class-comeback-in-2027/10884186/"
+    ],
+    [
+     "Motorsport.com",
+     "https://fr.motorsport.com/wrc/news/skoda-proche-retour-plus-haut-niveau-rallye-2027/10884198/"
+    ]
+   ]
+  },
+  {
+   "id": "rmc-espagne",
+   "d": "2026-12-21",
+   "t": "Une Rally1 espagnole dessinée de zéro",
+   "x": "RMC Motorsport montre la première image de sa voiture pour 2027 : un coupé qui ne reprend la silhouette d'aucun modèle de série. L'équipe roulera sous le nom WRT Rally1 Spain et vise le Rallye de Croatie, en avril, pour une saison partielle. Elle n'a pas encore nommé d'équipage.",
+   "tag": "WRC27",
+   "ral": "croatie",
+   "sur": "confirmé",
+   "src": [
+    [
+     "Motorsport.com",
+     "https://fr.motorsport.com/wrc/news/rmc-motorsport-presente-voiture-2027/10884106/"
+    ]
+   ]
+  },
+  {
+   "id": "project",
+   "d": "2026-12-17",
+   "t": "Project Rally One : Lefebvre et Rossel au Monte-Carlo",
+   "x": "Stéphane Lefebvre, avec Vincent Landais, et Léo Rossel, avec Guillaume Mercoiret, conduiront les deux voitures de l'équipe belge pour sa première course mondiale. L'auto a terminé son homologation. Sébastien Loeb et Teemu Suninen ont participé aux essais. Lefebvre retrouve la catégorie reine au Monte-Carlo dix ans après.",
+   "tag": "WRC27",
+   "ral": "monte-carlo",
+   "sur": "confirmé",
+   "src": [
+    [
+     "Motorsport.com",
+     "https://fr.motorsport.com/wrc/news/project-rally-one-annonce-pilotes-rallye-monte-carlo/10883548/"
+    ]
+   ]
+  },
+  {
+   "id": "msport-virves",
+   "d": "2026-12-16",
+   "t": "M-Sport : cinq pilotes, dont Robert Virves",
+   "x": "Le champion WRC2 signe pour deux ans et fera dix manches en 2027. Josh McErlean et Jon Armstrong disputeront les quinze rallyes, Martins Sesks et Romet Jurgenson une partie de la saison. Ils rouleront en Fiesta Rally1 à kit. Ford doit revenir officiellement en 2028, avec une voiture toute neuve annoncée pour 2029.",
+   "tag": "WRC27",
+   "sur": "confirmé",
+   "src": [
+    [
+     "Motorsport.com",
+     "https://fr.motorsport.com/wrc/news/m-sport-ford-renforce-effectif-pilotes-wrc-2027/10883216/"
+    ],
+    [
+     "Autosport",
+     "https://www.autosport.com/wrc/news/m-sport-ford-bolsters-driver-line-up-for-wrc-2027/10883211/"
+    ]
+   ]
+  },
+  {
+   "id": "lancia-rally1",
+   "d": "2026-12-15",
+   "t": "Lancia revient en catégorie reine après 34 ans",
+   "x": "Deux Ypsilon équipées du kit Rally1 rouleront en 2027, avec Yohan Rossel et Nikolay Gryazin, et l'équipe française PH Sport aux commandes. Première sortie au Monte-Carlo, du 21 au 24 janvier. Le kit change boucliers, ailes et aileron et allège l'auto de 10 kg. Alexandre Coria devient le copilote de Rossel. Lancia détient le record de dix titres constructeurs.",
+   "tag": "WRC27",
+   "car": "delta",
+   "ral": "monte-carlo",
+   "sur": "confirmé",
+   "src": [
+    [
+     "Motorsport.com",
+     "https://fr.motorsport.com/wrc/news/lancia-categorie-reine-wrc-2027/10882965/"
+    ],
+    [
+     "Autosport",
+     "https://www.autosport.com/wrc/news/lancia-steps-up-to-wrc-top-class-in-2027/10882963/"
+    ]
+   ]
+  },
+  {
+   "id": "super-licence",
+   "d": "2026-12-10",
+   "t": "Une super licence obligatoire en Rally1",
+   "x": "Dès 2027, pilotes et copilotes devront obtenir une super licence pour rouler en Rally1. Elle coûte 1 500 € et demande une licence internationale de grade C et un passé sans sanction grave. La FIA crée aussi un titre mondial WRC1, à côté du WRC2, du WRC3 et du Junior WRC.",
+   "tag": "WRC27",
+   "sur": "confirmé",
+   "src": [
+    [
+     "Motorsport.com",
+     "https://fr.motorsport.com/wrc/news/fia-instaure-super-licence-rallye-2027/10881997/"
+    ],
+    [
+     "Autosport",
+     "https://www.autosport.com/wrc/news/wrc-introduces-superlicence-for-2027/10881995/"
+    ]
+   ]
+  }
+ ]
+}
