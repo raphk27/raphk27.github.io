@@ -1,0 +1,27 @@
+# Relève les titres de rallye chaque heure et les range sur la branche « actus ».
+name: Actus
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: actus
+jobs:
+  titres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: actus
+      - run: node outils/titres.mjs
+      - name: Ranger
+        run: |
+          git add titres.json
+          if git diff --cached --quiet; then echo "rien de neuf"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Titres du $(date -u +'%d/%m %H h')"
+          for i in 1 2 3; do git push origin HEAD:actus && exit 0; git pull --rebase origin actus; done; exit 1
