@@ -17,48 +17,89 @@
 main{width:100%;max-width:360px}h1{font-size:44px;line-height:1;margin:16px 0 20px;letter-spacing:-.02em}img{width:72px;display:block}section[hidden]{display:none}
 ol{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:14px}li{display:flex;gap:12px;align-items:center;font-weight:600}li svg{flex:none;width:44px;height:44px;padding:9px;background:#fff;border-radius:10px}
 label{display:block;font-weight:600;margin-bottom:6px}input,button{width:100%;min-height:54px;font:inherit;border-radius:10px;border:2px solid #15181a;padding:0 14px}input{background:#fff;color:#15181a;text-transform:uppercase}button{margin-top:12px;background:#15181a;color:#fff;font-weight:700}button.sec{background:none;color:#15181a}:focus-visible{outline:3px solid #d7261e;outline-offset:2px}
-#etat{min-height:1.5em;margin:14px 0 0;font-weight:600}
+ol[hidden],div[hidden]{display:none}#detail{font-size:13px;margin:8px 0 0;overflow-wrap:anywhere}#etat{min-height:1.5em;margin:14px 0 0;font-weight:600}
 </style>
 </head>
 <body>
 <main>
 <img src="./icone.svg" alt="" width="72" height="72"><h1>Spéciale</h1>
 <section id="ajout" hidden>
+<div id="safari" hidden><p>Pour la garder sur ton écran d'accueil, ouvre ce lien dans <b>Safari</b>.</p><button id="copie">Copier le lien</button></div>
 <ol>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="#15181a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg><span>Touche le bouton Partager de Safari</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="#15181a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Choisis « Sur l'écran d'accueil », puis « Ajouter »</span></li>
 </ol>
 <button id="ici" class="sec">Ouvrir ici sans l'ajouter</button>
 </section>
-<section id="ailleurs" hidden>
-<p>Ouvre ce lien dans <b>Safari</b> : l'application ne peut pas se lancer depuis ce navigateur.</p>
-<button id="copie">Copier le lien</button>
-</section>
 <form id="f" hidden><label for="c">Code d'accès</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button>Entrer</button></form>
-<p id="etat" role="status"></p>
+<p id="etat" role="status"></p><p id="detail"></p>
 </main>
 <script type="module">
-const $ = i => document.getElementById(i), dit = t => { $('etat').textContent = t }, net = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
+const $ = i => document.getElementById(i), dit = (t, d) => { $('etat').textContent = t; $('detail').textContent = d ? 'Détail : ' + d : '' }, net = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
 const SEL = Uint8Array.from('00bd7f81b5ec717995ced6f6165ee03e'.match(/../g), x => parseInt(x, 16)), pose = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, pomme = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
+const delai = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('délai')), ms))]), err = e => ((e?.name || '') + ' ' + (e?.message || e)).slice(0, 140), SP = new URL('./', location.href).pathname
+const AES = b => crypto.subtle.importKey('raw', b, 'AES-GCM', false, ['decrypt']), ouvre = async (k, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, k, new Uint8Array(b, 12)), gonfle = b => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+// ---- la clé, en octets, gardée sur l'appareil seulement
 const base = () => new Promise((ok, ko) => { const r = indexedDB.open('speciale-acces', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error) })
-const cle = async v => { const b = await base(); return new Promise((ok, ko) => { const t = b.transaction('k', v ? 'readwrite' : 'readonly'), r = v ? t.objectStore('k').put(v, 'cle') : t.objectStore('k').get('cle'); t.oncomplete = () => { b.close(); ok(r.result || null) }; t.onerror = () => { b.close(); ko(t.error) } }) }
-const liste = async k => { const r = await fetch('./liste.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('reseau'); const b = await r.arrayBuffer(); try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, k, new Uint8Array(b, 12)); return true } catch { return false } }
+const idb = v => delai((async () => { const b = await base(); return new Promise((ok, ko) => { const t = b.transaction('k', v ? 'readwrite' : 'readonly'), r = v ? t.objectStore('k').put(v, 'cle') : t.objectStore('k').get('cle'); t.oncomplete = () => { b.close(); ok(r.result || null) }; t.onerror = () => { b.close(); ko(t.error) } }) })(), 2500)
+const garde = async b => { await idb(b).catch(() => { }); try { await (await caches.open('spx-cle')).put(SP + 'cle', new Response(b)) } catch { } }
+const gardee = async () => { try { const r = await (await caches.open('spx-cle')).match(SP + 'cle'); if (r) return await r.arrayBuffer() } catch { } return idb().catch(() => null) }
+const cleDe = v => v instanceof CryptoKey ? v : AES(v)
+const liste = async k => { const r = await fetch('./liste.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('réseau ' + r.status); try { return JSON.parse(new TextDecoder().decode(await gonfle(await ouvre(k, await r.arrayBuffer())))) } catch (e) { if (e?.name === 'OperationError') return null; throw e } }
 // code d'ami : il n'ouvre qu'une enveloppe de 60 octets (iv, clé du contenu, sceau) dans acces.bin
-const enveloppe = async a => { const r = await fetch('./acces.bin', { cache: 'no-cache' }); if (!r.ok) return null; const b = await r.arrayBuffer(); for (let i = 0; i + 60 <= b.byteLength; i += 60) { try { return await crypto.subtle.importKey('raw', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, i, 12) }, a, new Uint8Array(b, i + 12, 48)), 'AES-GCM', false, ['decrypt']) } catch { } } return null }
-const essais = () => { try { return JSON.parse(sessionStorage.getItem('essai') || '[]').filter(t => Date.now() - t < 45000) } catch { return [] } }
-async function lance() { // le service déchiffre : il faut qu'il tienne la page avant de recharger
-  const L = essais(); if (L.length > 2) { sessionStorage.removeItem('essai'); throw new Error('service') } sessionStorage.setItem('essai', JSON.stringify([...L, Date.now()]))
-  await navigator.serviceWorker.register('./sw.js'); const r = await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await Promise.race([new Promise(o => navigator.serviceWorker.addEventListener('controllerchange', o, { once: true })), new Promise(o => setTimeout(o, 4000))]); r.active?.postMessage('cle'); navigator.storage?.persist?.().catch(() => { }); location.reload() }
+const enveloppe = async a => { const r = await fetch('./acces.bin', { cache: 'no-cache' }); if (!r.ok) return null; const b = await r.arrayBuffer(); for (let i = 0; i + 60 <= b.byteLength; i += 60) { try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, i, 12) }, a, new Uint8Array(b, i + 12, 48)) } catch { } } return null }
+// ---- voie normale : un service worker déchiffre, garde les fichiers et marche hors ligne
+const essais = () => { try { return JSON.parse(sessionStorage.getItem('essai') || '[]').filter(t => Date.now() - t < 60000) } catch { return [] } }, direct0 = () => { try { return Date.now() - +(localStorage.getItem('spx-direct') || 0) < 864e5 } catch { return false } }
+async function lance(v) {
+  let pourquoi = ''
+  if (!('serviceWorker' in navigator)) pourquoi = 'pas de service'
+  else if (essais().length) pourquoi = 'service sans effet'
+  else if (direct0()) pourquoi = 'direct gardé'
+  else if (v instanceof CryptoKey) pourquoi = 'ancienne clé'
+  else try {
+    await delai(navigator.serviceWorker.register('./sw.js'), 8000); const r = await delai(navigator.serviceWorker.ready, 8000); if (!navigator.serviceWorker.controller) await Promise.race([new Promise(o => navigator.serviceWorker.addEventListener('controllerchange', o, { once: true })), new Promise(o => setTimeout(o, 3000))])
+    const c = new MessageChannel(), rep = new Promise(o => { c.port1.onmessage = e => o(e.data) }); r.active.postMessage({ cle: v }, [c.port2]); const m = await delai(rep, 8000); if (!m.ok) throw new Error(m.e)
+    try { sessionStorage.setItem('essai', JSON.stringify([Date.now()])) } catch { throw new Error('session') }
+    navigator.storage?.persist?.().catch(() => { }); location.reload(); return
+  } catch (e) { pourquoi = err(e) }
+  try { await direct(await cleDe(v), pourquoi) } catch (e) { throw new Error(pourquoi + ' / ' + err(e)) }
+}
+// ---- plan B : la page déchiffre elle-même et remplace les chemins de fichiers ; plus lent à l'ouverture, pas de mode hors ligne
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', txt: 'text/plain; charset=utf-8' }
+async function direct(k, pourquoi) {
+  dit('Ouverture…'); const L = await liste(k); if (!L) throw new Error('clé refusée'); const plan = L['*'][1], rFetch = fetch.bind(window), txt = b => new TextDecoder().decode(b)
+  const lit = async p => { const x = L[p], r = await rFetch(SP + 'd/' + x[0] + '.bin', { cache: 'force-cache' }); if (!r.ok) throw new Error('réseau ' + r.status); const b = await ouvre(k, await r.arrayBuffer()); return x[1] ? gonfle(b) : b }
+  const type = p => MIME[p.split('.').pop()] || 'application/octet-stream', url = (b, t) => URL.createObjectURL(new Blob([b], { type: t }))
+  const chemin = u => { let a; try { a = new URL(String(u), document.baseURI) } catch { return null } return a.origin === location.origin && a.pathname.startsWith(SP) ? decodeURIComponent(a.pathname.slice(SP.length)) : null }, blob = async p => url(await lit(p), type(p))
+  const M = {}, [codes, feuilles, tete] = await Promise.all([Promise.all(plan.ordre.map(p => lit(p).then(txt))), Promise.all(plan.css.map(p => lit(p).then(txt))), lit('index.html').then(txt)])
+  self.__spx = f => M[f]
+  plan.ordre.forEach((p, i) => { const s = codes[i].replace(/((?:from|import)\s*)(["'`])\.\/([^"'`]+\.js)\2/g, (_, a, q, f) => a + q + M[f] + q).replace(/import\(\s*(["'`])\.\/([^"'`]+\.js)\1\s*\)/g, (_, q, f) => `import(self.__spx("${f}"))`).replace(/__vite__mapDeps\(\[[\d,]*\]\)/g, '[]').replaceAll('import.meta.url', JSON.stringify(new URL(SP + p, location.href).href)); M[p.slice(7)] = url(s, 'text/javascript') })
+  const styles = await Promise.all(feuilles.map(async s => { const P = [...new Set([...s.matchAll(/url\(\.\/([^)"']+)\)/g)].map(m => m[1]))], B = Object.fromEntries(await Promise.all(P.map(async f => [f, await blob('assets/' + f)]))); return s.replace(/url\(\.\/([^)"']+)\)/g, (_, f) => `url(${B[f]})`) }))
+  window.fetch = async (q, o) => { const p = chemin(q instanceof Request ? q.url : q); if (p === null || (o?.method || q.method || 'GET') !== 'GET') return rFetch(q, o); if (!L[p] || p === '*') return new Response('', { status: 404 }); o?.signal?.throwIfAborted?.(); return new Response(await lit(p), { headers: { 'content-type': type(p) } }) }
+  const IM = HTMLImageElement.prototype, src = Object.getOwnPropertyDescriptor(IM, 'src'), att = new WeakMap(), dec = IM.decode
+  Object.defineProperty(IM, 'src', { ...src, set(v) { const p = chemin(v); if (p === null || !L[p]) { att.delete(this); return src.set.call(this, v) } const t = blob(p).then(u => { if (att.get(this) !== t) return URL.revokeObjectURL(u); const fin = () => setTimeout(() => URL.revokeObjectURL(u), 2000); this.addEventListener('load', fin, { once: true }); this.addEventListener('error', fin, { once: true }); src.set.call(this, u) }, () => { if (att.get(this) === t) this.dispatchEvent(new Event('error')) }); att.set(this, t) } })
+  IM.decode = async function () { await att.get(this); return dec.call(this) }
+  const attr = Element.prototype.setAttribute; IM.setAttribute = function (n, v) { if (n === 'src') this.src = v; else attr.call(this, n, v) }
+  const CS = CSSStyleDeclaration.prototype, fond = Object.getOwnPropertyDescriptor(CS, 'background'); if (fond?.set) Object.defineProperty(CS, 'background', { ...fond, set(v) { const m = /url\((\.\/[^)]+)\)/.exec(v), p = m && chemin(m[1]); if (!p || !L[p]) return fond.set.call(this, v); blob(p).then(u => fond.set.call(this, v.replace(m[1], u)), () => { }) } })
+  const AU = HTMLMediaElement.prototype, as = Object.getOwnPropertyDescriptor(AU, 'src'), joue = AU.play, son = new WeakMap(); Object.defineProperty(AU, 'src', { ...as, set(v) { const p = chemin(v); if (p === null || !L[p]) { son.delete(this); return as.set.call(this, v) } son.set(this, p) } })
+  AU.setAttribute = function (n, v) { if (n === 'src') this.src = v; else attr.call(this, n, v) }; AU.play = async function () { const p = son.get(this); if (p) { son.delete(this); as.set.call(this, await blob(p)) } return joue.call(this) }
+  if (self.AudioWorklet) { const add = AudioWorklet.prototype.addModule; AudioWorklet.prototype.addModule = async function (u, o) { const p = chemin(u); return add.call(this, p !== null && L[p] ? await blob(p) : u, o) } }
+  const D = new DOMParser().parseFromString(tete, 'text/html'); document.querySelectorAll('style').forEach(x => x.remove()); for (const x of D.querySelectorAll('style')) document.head.append(x); for (const s of styles) { const x = document.createElement('style'); x.textContent = s; document.head.append(x) }
+  for (const n of ['viewport', 'theme-color']) { const a = document.querySelector(`meta[name="${n}"]`), b = D.querySelector(`meta[name="${n}"]`); if (a && b) a.content = b.content } const csp = document.createElement('meta'); csp.httpEquiv = 'Content-Security-Policy'; csp.content = "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' blob: https://commons.wikimedia.org; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'"; document.head.append(csp); document.title = D.title; document.documentElement.style.background = ''; document.body.innerHTML = D.body.innerHTML
+  try { if (!direct0()) localStorage.setItem('spx-direct', String(Date.now())); sessionStorage.removeItem('essai') } catch { } self.__direct = pourquoi || 'oui'; await import(M[plan.tete.slice(7)]) }
+// ---- entrée
+const ferme = (e, v) => { console.error(e); $('ajout').hidden = true; $('f').hidden = false; const m = err(e); dit(/vieux/.test(m) ? 'Il faut iOS 16.4 ou plus récent. Mets l\'iPhone à jour, puis rouvre le lien.' : /réseau|Load failed|Failed to fetch|NetworkError/.test(m) ? 'Connexion impossible. Vérifie le réseau et réessaie.' : 'L\'application n\'a pas pu s\'ouvrir. Envoie une capture de cet écran à la personne qui t\'a donné le lien.', m) }
 async function entre(code) { $('ajout').hidden = true; dit('Ouverture…')
-  try { if (!('serviceWorker' in navigator) || !window.isSecureContext || !crypto.subtle || !('DecompressionStream' in window)) throw new Error('vieux')
-    const m = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: SEL, iterations: 600000 }, m, 512); let k = await crypto.subtle.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['decrypt'])
-    if (!await liste(k)) k = await enveloppe(k)
-    if (!k || !await liste(k)) { $('f').hidden = false; $('c').focus(); return dit('Ce code ne correspond pas.') } await cle(k); await lance()
-  } catch (e) { $('f').hidden = false; dit(e.message === 'vieux' ? 'Ouvre ce lien dans Safari, hors navigation privée, avec iOS 16.4 ou plus récent.' : e.message === 'service' ? 'Le navigateur bloque l\'application. Ouvre le lien dans Safari, hors navigation privée.' : 'Connexion impossible. Vérifie le réseau et réessaie.') } }
-$('f').addEventListener('submit', e => { e.preventDefault(); sessionStorage.removeItem('essai'); $('f').hidden = true; entre(net($('c').value)) })
-const h = location.hash.match(/^#c-(.+)$/), code = h && net(decodeURIComponent(h[1])); let k = null; try { k = await cle() } catch { }
-if (code && pomme && !('serviceWorker' in navigator)) { $('ailleurs').hidden = false; $('copie').onclick = async () => { try { await navigator.clipboard.writeText(location.href) } catch { const t = document.createElement('textarea'); t.value = location.href; document.body.append(t); t.select(); document.execCommand('copy'); t.remove() } dit('Lien copié. Colle-le dans la barre d\'adresse de Safari.') } }
-else if (code && pomme && !pose && !essais().length) { $('ajout').hidden = false; $('ici').onclick = () => entre(code) } else if (code) entre(code); else if (k) { dit('Ouverture…'); lance().catch(() => { $('f').hidden = false; dit('Le navigateur bloque l\'application. Ouvre le lien dans Safari, hors navigation privée.') }) } else $('f').hidden = false
+  try { if (!window.isSecureContext || !crypto.subtle || !('DecompressionStream' in window)) throw new Error('vieux')
+    const m = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']); let b = (await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: SEL, iterations: 600000 }, m, 512)).slice(0, 32)
+    if (!await liste(await AES(b))) b = await enveloppe(await AES(b)); if (!b || !await liste(await AES(b))) { $('f').hidden = false; $('c').focus(); return dit('Ce code ne correspond pas.') } await garde(b); await lance(b)
+  } catch (e) { ferme(e) } }
+$('f').addEventListener('submit', e => { e.preventDefault(); $('f').hidden = true; entre(net($('c').value)) })
+const h = location.hash.match(/^#c-(.+)$/), code = h && net(decodeURIComponent(h[1])); let v = null; if (self.crypto?.subtle) v = await gardee()
+// clé déjà sur l'appareil : on ouvre ; si elle n'est plus bonne (accès changé), on repart du code
+const reprend = async () => { dit('Ouverture…'); try { if (!await liste(await cleDe(v))) return code ? entre(code) : ($('f').hidden = false, dit('')); await lance(v) } catch (e) { ferme(e) } }
+if (code && pomme && !pose && !essais().length && !v) { if (!('serviceWorker' in navigator)) { $('safari').hidden = false; $('ajout').querySelector('ol').hidden = true; $('copie').onclick = async () => { try { await navigator.clipboard.writeText(location.href) } catch { const t = document.createElement('textarea'); t.value = location.href; document.body.append(t); t.select(); document.execCommand('copy'); t.remove() } dit('Lien copié. Colle-le dans la barre d\'adresse de Safari.') } } $('ajout').hidden = false; $('ici').onclick = () => entre(code) }
+else if (v && !(code && v instanceof CryptoKey && !essais().length)) reprend(); else if (code) entre(code); else $('f').hidden = false
 </script>
 </body>
 </html>
